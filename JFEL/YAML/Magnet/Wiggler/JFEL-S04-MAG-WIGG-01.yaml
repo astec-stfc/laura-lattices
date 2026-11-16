@@ -1,0 +1,23 @@
+# Laser-heater undulator, in the middle of the S04 heater chicane (S04_LH
+# section, LH layout only). Ten 5 cm periods; K = 2.675 puts 800 nm (Ti:Sa, as
+# the RRX laser) on resonance at 193.3 MeV:
+# lambda_L = lambda_u (1 + K^2 / 2) / (2 gamma^2). The laser is off (no pulse
+# energy): Scripts/run_laser_heater.py sets it; 1 uJ gives ~26 keV peak.
+name: JFEL-S04-MAG-WIGG-01
+hardware_class: Magnet
+hardware_type: Wiggler
+machine_area: S04
+magnetic:
+  length: 0.5
+  num_periods: 10
+  period: 0.05
+  strength: 2.675
+physical:
+  length: 0.5
+  middle:
+    z: 19.86
+laser:
+  wavelength: 800.0e-9
+  waist: 0.35e-3             # 1/e^2 field radius, ~2x the beam's rms size
+  pulse_duration_fwhm: 10.0e-12
+  pulse_energy: 0.0

@@ -30,6 +30,7 @@ A `.def` picks a layout other than the default with a top-level
 | `Lattices/jfel_combined.def` | ASTRA injector -> elegant linac -> Genesis (steady-state) FEL |
 | `Lattices/jfel_linac_codes.def` | Linac + VBC + main linac from the saved injector beam to the undulator entrance |
 | `Lattices/jfel_compression.def` | From the saved injector beam to just after the VBC (S06) |
+| `Lattices/jfel_laser_heater.def` | As `jfel_compression`, in the `LH` layout: a laser heater (chicane + undulator) in S04, the VBC eased to keep the nominal compression |
 | `Lattices/jfel_match_undulator.def` | Linac to S13, S13 matched into the undulator, and the undulator |
 | `Lattices/jfel_fel.def` | Start-to-end FEL: linac (elegant, wakes + CSR) from the saved injector beam, then Genesis 4 steady-state (`FEL_ST`) or time-dependent (`FEL_TD`) |
 | `Lattices/jfel_plasma.def` | Start-to-end plasma end-station (`PWA` layout): linac (elegant), S13 final focus (Ocelot matcher), plasma (Wake-T, or FBPIC), spectrometer (elegant) |
@@ -44,6 +45,7 @@ A `.def` picks a layout other than the default with a top-level
 | `Scripts/run_plasma.py` | Runs `jfel_plasma`; reports the focus, the energy change along the bunch, and the spectrum read off the spectrometer screen |
 | `Scripts/run_rr.py` | Runs `jfel_rr`; reports the electrons' energy loss, the photons emitted, and the spectrum read off the screen (`--no-rr` for the same without radiation reaction) |
 | `Scripts/measure_spectrum.py` | A simulated spectrometer measurement: camera image (sensor, resolution, noise) of `run_plasma`'s beam, analysed into a spectrum and compared with the tracked one |
+| `Scripts/run_laser_heater.py` | Runs `jfel_laser_heater` over a scan of laser pulse energy: slice energy spread after the heater (against LAURA's prediction) and after the VBC, peak current, and the VBC's Landau damping of microbunching |
 
 ```bash
 python JFEL/Scripts/compare_codes.py --physics none --plot none.png
@@ -55,6 +57,7 @@ python JFEL/Scripts/run_fel.py --mode both
 python JFEL/Scripts/run_plasma.py --plot
 python JFEL/Scripts/measure_spectrum.py --plot
 python JFEL/Scripts/run_rr.py --ptarmigan ~/ptarmigan/target/release/ptarmigan
+python JFEL/Scripts/run_laser_heater.py --code ocelot
 python JFEL/Scripts/run_example.py jfel_linac_codes --code Linac=ocelot --bc-angle 0.12
 ```
 
@@ -311,6 +314,81 @@ only at the set energy, and its chromatic aberration shifts features far from
 it by a few MeV. The camera and noise settings are command-line options
 (`--resolution`, `--exposure`, `--electrons-per-count`, `--offset`,
 `--read-noise`, `--seed`).
+
+## Laser heater
+
+The `LH` layout is `JFELFULL` with a laser heater in the 3.3 m gap in S04
+(193 MeV, after L03 and before L4H; section `S04_LH`), around the gap's existing
+screens and BPMs:
+
+| Element | z [m] | |
+|---|---|---|
+| `JFEL-S04-MAG-DIP-01`..`04` | 18.60, 19.10, 20.62, 21.12 | 0.1 m, +/-30 mrad (0.19 T): R56 0.84 mm, 15 mm offset |
+| `JFEL-S04-DIA-SCR-03`, `-04` | 19.23, 20.49 | either side of the undulator, for laser/electron overlap |
+| `JFEL-S04-MAG-WIGG-01` | 19.86 | ten 5 cm periods, K 2.675 (0.57 T): 800 nm resonant |
+| its `laser` | | 800 nm (Ti:Sa, as the RRX laser), w0 0.35 mm, 10 ps FWHM, off in the YAML |
+
+The dipoles are stored at zero angle, so the screens and BPMs inside the chicane
+stay on axis for `JFELFULL`; `jfel_laser_heater.def` bends them through the
+`laser_heater` chicane group, which moves everything between them. Its R56 adds
+1.5% compression ahead of the VBC, which runs past full compression, so the
+peak current fell from 577 to 521 A; easing the VBC from 0.13 to 0.12935 rad
+restores 153 fs and ~580 A. The heater goes to elegant as `LSRMDLTR` and to
+Ocelot as an `Undulator` with SIMBA's `LaserModulator`; other codes track a
+plain wiggler and warn. Needs the `feature/wiggler-modulator` branches of LAURA
+and SIMBA. `run_laser_heater.py` (slice spreads: median over 40 slices of the
+rms about each slice's linear fit):
+
+| pulse [uJ] | peak dE [keV] | expected [keV] | elegant: heater | elegant: VBC | Ocelot: heater | Ocelot: VBC |
+|---|---|---|---|---|---|---|
+| 0 | 0 | 1.54 | 1.55 | 29.9 | 1.59 | 27.7 |
+| 0.05 | 5.84 | 3.39 | 2.99 | 39.2 | 3.43 | 36.4 |
+| 0.1 | 8.26 | 4.53 | 3.94 | 46.5 | 4.59 | 45.4 |
+| 0.2 | 11.69 | 6.16 | 5.28 | 59.8 | 6.23 | 57.6 |
+| 0.5 | 18.48 | 9.50 | 8.15 | 87.8 | 9.60 | 85.9 |
+| 1 | 26.13 | 13.33 | 11.40 | 119.4 | 13.54 | 118.4 |
+
+- "Expected" is LAURA's on-axis peak modulation (Huang et al., PRST-AB 7,
+  074401 (2004)) with the laser's field envelope at each electron entering the
+  undulator, added to each slice's spread before the chicane:
+  sqrt(s0^2 + <f^2> dE^2 / 2). Ocelot agrees to 1.5%.
+- elegant's heating is ~15% low in amplitude: its end poles cost about one
+  period (dE x 9/10) and its laser diffracts (Rayleigh range 0.48 m, about the
+  undulator length), which Ocelot's does not. It has no pulse length
+  (`LSRMDLTR` is CW at the peak power); with a 10 ps pulse on a 1.57 ps bunch
+  that over-heats by ~7%, under SIMBA's 10% warning threshold. A laser time
+  profile (`laser.field_definition`, a `LaserTimeProfile` field map) gives
+  elegant a pulse shape and timing.
+- With the laser off, the slice spread after the VBC (~30 keV) is twice the
+  compression factor (~10) times the heater's: the beam picks up spread of its
+  own on the way (CSR, LSC, microbunching; not separated out here). From 0.5 uJ
+  it is close to 10x the heater's. The heater costs peak current at 0.5-1 uJ
+  (elegant 563, 553 A).
+- After the VBC Ocelot's bunch is longer than elegant's (181 vs 153 fs): the
+  VBC angle was set in elegant, and the codes differ near full compression.
+
+What the heater is for: the VBC's uncorrelated energy spread damps a density
+modulation of initial wavelength l0 by exp(-(C k0 R56 sigma_delta)^2 / 2)
+(Huang et al. 2004), with C ~10 the compression, R56 54.6 mm, and sigma_delta
+the slice spread after the heater at the VBC's 180 MeV. This factor multiplies
+the microbunching gain (the gain itself is not computed). elegant run:
+
+| pulse [uJ] | 10 um | 20 um | 50 um | 100 um |
+|---|---|---|---|---|
+| 0 | 0.011 | 0.32 | 0.83 | 0.96 |
+| 0.05 | 5e-8 | 0.015 | 0.51 | 0.85 |
+| 0.1 | 3e-13 | 7e-4 | 0.31 | 0.75 |
+| 0.2 | 2e-23 | 2e-6 | 0.12 | 0.59 |
+| 0.5 | 1e-54 | 3e-14 | 0.007 | 0.29 |
+| 1 | 1e-105 | 6e-27 | 6e-5 | 0.089 |
+
+At 0.1-0.2 uJ the heater removes the gain below ~20 um (after compression
+~2 um) and cuts it 3-8x at 50 um, for ~5 keV at the heater (~50-60 keV after
+the VBC, far below the FEL's rho E ~ 0.6 MeV). SIMBA's Ocelot `MBI` process
+(`mbi: set_mbi`) would give the gain itself, but its slice energy spread
+includes the beam's chirp (38 keV at 193 MeV, against 1.55 keV), which hides
+the heater, and it grows the bunching ~100x through L02, where there is no
+R56; so it is not used here.
 
 ## Open items
 

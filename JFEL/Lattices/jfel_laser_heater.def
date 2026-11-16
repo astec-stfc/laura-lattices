@@ -1,0 +1,40 @@
+# JFEL with the laser heater (LH layout): from the saved injector beam through
+# L02, L03, the heater in S04 (a four-dipole chicane, R56 ~0.84 mm, with an
+# 800 nm laser in a ten-period undulator in its middle), L4H and the VBC, to
+# just after it (S06). Used by Scripts/run_laser_heater.py, which sets the laser
+# pulse energy; the YAML has the laser off.
+#
+# The heater dipoles are stored at zero angle (JFELFULL runs straight through
+# S04); `changes` bends them here, moving everything between them 15 mm to +x,
+# and eases the VBC to keep the nominal compression.
+default_layout: LH
+files:
+  Heater:
+    code: elegant
+    input:
+      particle_definition: '$master_lattice$Data_Files/jfel_injector_S02'
+      twiss:
+        beta_x: 20
+        alpha_x: 0
+        beta_y: 10
+        alpha_y: 0
+    output:
+      start_element: JFEL-S02-SIM-APER-01
+      end_element: JFEL-S06-SIM-MARK-01
+groups:
+  laser_heater:
+    type: chicane
+    elements: [JFEL-S04-MAG-DIP-01, JFEL-S04-MAG-DIP-02, JFEL-S04-MAG-DIP-03, JFEL-S04-MAG-DIP-04]
+  bunch_compressor:
+    type: chicane
+    elements: [JFEL-VBC-MAG-DIP-01, JFEL-VBC-MAG-DIP-02, JFEL-VBC-MAG-DIP-03, JFEL-VBC-MAG-DIP-04]
+changes:
+  laser_heater:
+    angle: 0.03
+  # the heater chicane's R56 adds ~1.5% compression, pushing the VBC further
+  # past full compression (521 A); 0.12935 (from 0.13) restores JFELFULL's 153 fs, ~580 A
+  bunch_compressor:
+    angle: 0.12935
+layout: "./layouts.yaml"
+section: "./sections.yaml"
+element_list: "./YAML/"

@@ -1,0 +1,25 @@
+# Laser-heater chicane, dipole 2 of 4; see JFEL-S04-MAG-DIP-01.
+name: JFEL-S04-MAG-DIP-02
+hardware_class: Magnet
+hardware_type: Dipole
+machine_area: S04
+physical:
+  middle:
+  - 0.0
+  - 0.0
+  - 19.1
+  global_rotation:
+  - 0.0
+  - 0.0
+  - 0.0
+  length: 0.1
+magnetic:
+  length: 0.1
+  order: 0
+  entrance_edge_angle: angle
+  exit_edge_angle: 0.0
+  edge_field_integral: 0.5
+  gap: 0.032
+  multipoles:
+    K0L:
+      normal: 0.0
