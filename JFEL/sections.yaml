@@ -353,6 +353,38 @@ sections:
     - JFEL-S04-MAG-QUAD-08
     - JFEL-S04-DIA-BPM-06
     - JFEL-S04-SIM-MARK-02
+  # S04 with a beam-driven THz (dielectric-lined waveguide) structure between
+  # BPM-03 and BPM-04, for the DLW layout, with screens SCR-03/-04 either side.
+  S04_DLW:
+    - JFEL-S04-SIM-APER-01
+    - JFEL-S04-SIM-MARK-01
+    - JFEL-S04-MAG-HVCOR-01
+    - JFEL-S04-MAG-QUAD-01
+    - JFEL-S04-DIA-ICT-01
+    - JFEL-S04-DIA-BPM-01
+    - JFEL-S04-MAG-QUAD-02
+    - JFEL-S04-DIA-SCR-01
+    - JFEL-S04-MAG-QUAD-03
+    - JFEL-S04-DIA-BPM-02
+    - JFEL-S04-MAG-QUAD-04
+    - JFEL-S04-MAG-HVCOR-02
+    - JFEL-S04-DIA-SCR-02
+    - JFEL-S04-DIA-SCR-03
+    - JFEL-S04-MAG-HVCOR-03
+    - JFEL-S04-DIA-BPM-03
+    - JFEL-S04-WAKE-DLW-01
+    - JFEL-S04-DIA-BPM-04
+    - JFEL-S04-DIA-SCR-04
+    - JFEL-S04-DIA-SCR-05
+    - JFEL-S04-MAG-QUAD-05
+    - JFEL-S04-MAG-HVCOR-04
+    - JFEL-S04-MAG-QUAD-06
+    - JFEL-S04-DIA-BPM-05
+    - JFEL-S04-MAG-QUAD-07
+    - JFEL-S04-MAG-HVCOR-05
+    - JFEL-S04-MAG-QUAD-08
+    - JFEL-S04-DIA-BPM-06
+    - JFEL-S04-SIM-MARK-02
   # S06 up to the SP2 spectrometer dipole, for the SP2 layout: the rest of S06
   # lies on the straight line beyond the branch point. (S07 already ends
   # before the SP3 dipole, where S08 begins.)

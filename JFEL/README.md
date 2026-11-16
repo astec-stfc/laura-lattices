@@ -19,6 +19,8 @@ four-dipole chicane, L04-L09 (~577 MeV), the S13 matching section and a
 | `RRX` | gun -> linac -> VBC -> linac -> S13 -> radiation-reaction end-station (laser IP + the `PWA` spectrometer) |
 | `SP2` | ... -> VBC -> S06 (to the 30 deg SP2 dipole) -> SP2 spectrometer |
 | `SP3` | ... -> L04 -> S07 (with the TDC) -> SP3 spectrometer |
+| `LH` | `JFELFULL` with a laser heater (chicane + undulator) in S04 |
+| `DLW` | `JFELFULL` with a beam-driven THz structure (dielectric-lined waveguide) in S04 |
 
 A `.def` picks a layout other than the default with a top-level
 `default_layout: SP2` (SIMBA >= 0.7.0).
@@ -31,11 +33,13 @@ A `.def` picks a layout other than the default with a top-level
 | `Lattices/jfel_linac_codes.def` | Linac + VBC + main linac from the saved injector beam to the undulator entrance |
 | `Lattices/jfel_compression.def` | From the saved injector beam to just after the VBC (S06) |
 | `Lattices/jfel_laser_heater.def` | As `jfel_compression`, in the `LH` layout: a laser heater (chicane + undulator) in S04, the VBC eased to keep the nominal compression |
+| `Lattices/jfel_dlw.def` | As `jfel_compression`, in the `DLW` layout: a 0.5 m dielectric-lined waveguide (THz structure) in S04 |
 | `Lattices/jfel_match_undulator.def` | Linac to S13, S13 matched into the undulator, and the undulator |
 | `Lattices/jfel_fel.def` | Start-to-end FEL: linac (elegant, wakes + CSR) from the saved injector beam, then Genesis 4 steady-state (`FEL_ST`) or time-dependent (`FEL_TD`) |
 | `Lattices/jfel_plasma.def` | Start-to-end plasma end-station (`PWA` layout): linac (elegant), S13 final focus (Ocelot matcher), plasma (Wake-T, or FBPIC), spectrometer (elegant) |
 | `Lattices/jfel_rr.def` | Start-to-end radiation reaction (`RRX` layout): linac (elegant), S13 final focus (Ocelot matcher), head-on collision with an a0 = 6.8 laser pulse (Ptarmigan), spectrometer (elegant; photons carried through) |
 | `Generators/make_injector_beam.py` | Runs the ASTRA injector (32768 particles) and saves `Data_Files/jfel_injector_S02.openpmd.hdf5`, the input to the lattices above |
+| `Generators/make_dlw_wake.py` | Computes the longitudinal wake of a round dielectric-lined waveguide (synchronous TM0n modes) and saves `Data_Files/S04_DLW.hdf5`, the S04 THz structure's wake |
 | `Scripts/run_example.py` | Runs any lattice; summarises the beam after each section (charge, energy, spread, emittance, size, length, peak current) |
 | `Scripts/compare_codes.py` | `jfel_linac_codes` in several codes from the same beam, compared at every common screen (SIMBA's `test_jfel_code_comparison` as a script) |
 | `Scripts/scan_compression.py` | Chicane angle x L4H phase scan of the compression |
@@ -46,6 +50,7 @@ A `.def` picks a layout other than the default with a top-level
 | `Scripts/run_rr.py` | Runs `jfel_rr`; reports the electrons' energy loss, the photons emitted, and the spectrum read off the screen (`--no-rr` for the same without radiation reaction) |
 | `Scripts/measure_spectrum.py` | A simulated spectrometer measurement: camera image (sensor, resolution, noise) of `run_plasma`'s beam, analysed into a spectrum and compared with the tracked one |
 | `Scripts/run_laser_heater.py` | Runs `jfel_laser_heater` over a scan of laser pulse energy: slice energy spread after the heater (against LAURA's prediction) and after the VBC, peak current, and the VBC's Landau damping of microbunching |
+| `Scripts/run_dlw.py` | Runs `jfel_dlw` with the THz structure's wake off and on: its energy loss (the THz pulse) and the modulation along the bunch against the analytic wake potential, and the beam after the VBC |
 
 ```bash
 python JFEL/Scripts/compare_codes.py --physics none --plot none.png
@@ -58,6 +63,7 @@ python JFEL/Scripts/run_plasma.py --plot
 python JFEL/Scripts/measure_spectrum.py --plot
 python JFEL/Scripts/run_rr.py --ptarmigan ~/ptarmigan/target/release/ptarmigan
 python JFEL/Scripts/run_laser_heater.py --code ocelot
+python JFEL/Scripts/run_dlw.py --code ocelot
 python JFEL/Scripts/run_example.py jfel_linac_codes --code Linac=ocelot --bc-angle 0.12
 ```
 
@@ -389,6 +395,76 @@ the VBC, far below the FEL's rho E ~ 0.6 MeV). SIMBA's Ocelot `MBI` process
 includes the beam's chirp (38 keV at 193 MeV, against 1.55 keV), which hides
 the heater, and it grows the bunching ~100x through L02, where there is no
 R56; so it is not used here.
+
+## Beam-driven THz structure
+
+The `DLW` layout is `JFELFULL` with a passive THz structure in the S04 straight
+(193 MeV; section `S04_DLW`): `JFEL-S04-WAKE-DLW-01`, a LAURA `Wakefield`
+element at z = 19.86 m, between BPM-03 and BPM-04 with screens SCR-03/-04 either
+side. It is a 0.5 m round dielectric-lined waveguide, 1 mm vacuum radius,
+0.1 mm fused-quartz lining (eps 3.75). Its wake comes from
+`Generators/make_dlw_wake.py`:
+
+| Mode | f [THz] | lambda [mm] | v_g / c | share of W(0+) |
+|---|---|---|---|---|
+| TM01 | 0.227 | 1.319 | 0.72 | 78.6% |
+| TM02 | 0.967 | 0.310 | 0.87 | 12.0% |
+| TM03 | 1.841 | 0.163 | 0.88 | 3.6% |
+
+- The modes solve the v_ph = c dispersion relation exactly, not in the
+  thin-layer limit (k sqrt(eps - 1) (b - a) ~ 0.8 here, so that formula would
+  be 9% high). Their loss factors come from each mode's stored energy and
+  group velocity. Twenty modes add up to 99.8% of the exact
+  W(0+) = Z0 c / (pi a^2) = 3.6e16 V/C/m, which the generator checks.
+- The table runs to 4 mm, longer than the ~2 mm bunch at S04. elegant's RFCW
+  stops if the bunch is longer than its wake table, and Ocelot drops the
+  wake beyond the table without a warning. So the S07 dielectric structure's
+  table (`DCP_200um_G1200um_new.hdf5`), which ends at 1 mm with the wake still
+  at half its peak, can't be used here.
+- The wake is per metre, so the element has `cell_length: 1.0` and
+  `n_cells: 0.5` (the length in m). elegant writes it as a zero-voltage
+  `RFCW` and Ocelot as a `Wake` process. ASTRA and GPT place `int(n_cells)`
+  copies, i.e. none, so they would need a table per structure.
+- Needs the `feature/wiggler-modulator` branches: SIMBA's Ocelot runner
+  dropped standalone `Wakefield` elements (it read the wrong field), and
+  LAURA wrote no Ocelot wake table for them.
+- The table is longitudinal only, so a beam offset in the structure does nothing
+  here. LAURA's transverse (`3DWake` Wx/Wy) export now gives the right kick in
+  elegant and Ocelot. Before the fix on the same branch, Ocelot gave none, and
+  that also hit the cavity wakes. A dipole (HEM11) table is still to do.
+
+`run_dlw.py`, the bunch at S04 (σz 0.47 mm, a ~2 mm flat-top at ~50 A, chirp
+-3.4 MeV/mm):
+
+| Code | mean dE [keV] (analytic) | peak-to-peak dE [keV] (analytic) | rms residual [keV] | THz pulse [uJ] |
+|---|---|---|---|---|
+| elegant | -11.5 (-11.5) | 659.3 (659.1) | 0.42 | 2.9 |
+| Ocelot | -10.2 (-11.5) | 658.4 (659.2) | 0.53 | 2.6 |
+
+- "Analytic" is the wake potential of the beam entering the structure, at each
+  particle, against its tracked energy change across it. The THz pulse energy
+  is the mean loss times the 250 pC charge; it is radiated mostly in TM01 at
+  0.23 THz.
+- Both codes follow the shape of the wake potential to <0.1% of its swing.
+  The mean loss is a small difference of large terms; Ocelot's is 11% low.
+
+After the VBC (nominal settings, not retuned):
+
+| Code | wake | sigma_t [fs] | I_peak [A] | spikiness | spread [%] |
+|---|---|---|---|---|---|
+| elegant | off | 153 | 577 | 1.22 | 0.94 |
+| elegant | on | 343 | 1121 | 5.33 | 0.99 |
+| Ocelot | off | 177 | 516 | 1.27 | 0.94 |
+| Ocelot | on | 366 | 1121 | 5.68 | 1.00 |
+
+The structure takes little energy from the bunch, but it leaves a 0.66 MeV
+peak-to-peak modulation over about 1.5 TM01 periods. Its slope (~1.6 MeV/mm)
+is half the compression chirp, so the VBC compresses parts of the bunch by
+different amounts. The bunch comes out as two current horns ~0.75 ps apart:
+140 pC at the head (400-750 A over ~270 fs) and 110 pC at the tail, with
+~400 fs at ~90 A between them. Both codes give the same profile. Keeping the
+nominal compression with the structure in place would need a weaker structure
+(a larger aperture, or shorter), or the VBC/L4H retuned.
 
 ## Open items
 
