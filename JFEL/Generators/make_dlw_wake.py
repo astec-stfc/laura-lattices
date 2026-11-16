@@ -72,10 +72,11 @@ def loss_factor(k, a, b, eps):
                    + (eps + eps**2) * k**2 / kd**2 * f0(kd * r, kd * b)[1] ** 2) * r,
         a, b, limit=200)[0]
     u = epsilon_0 * (vacuum + lining)
-    h = 1e-6 * k * c
-    dG_dw = (dispersion(k * c - h, k, a, b, eps) - dispersion(k * c - 3 * h, k, a, b, eps)) / (2 * h)
-    h_k = 1e-6 * k
-    dG_dk = (dispersion(k * c - h, k + h_k, a, b, eps) - dispersion(k * c - h, k - h_k, a, b, eps)) / (2 * h_k)
+    # both centred on the synchronous point (dispersion is smooth through it)
+    h = 1e-7 * k * c
+    dG_dw = (dispersion(k * c + h, k, a, b, eps) - dispersion(k * c - h, k, a, b, eps)) / (2 * h)
+    h_k = 1e-7 * k
+    dG_dk = (dispersion(k * c, k + h_k, a, b, eps) - dispersion(k * c, k - h_k, a, b, eps)) / (2 * h_k)
     beta_g = -dG_dk / dG_dw / c
     assert 0 < beta_g < 1, beta_g
     return 1 / (4 * u * (1 - beta_g)), beta_g

@@ -21,6 +21,7 @@ four-dipole chicane, L04-L09 (~577 MeV), the S13 matching section and a
 | `SP3` | ... -> L04 -> S07 (with the TDC) -> SP3 spectrometer |
 | `LH` | `JFELFULL` with a laser heater (chicane + undulator) in S04 |
 | `DLW` | `JFELFULL` with a beam-driven THz structure (dielectric-lined waveguide) in S04 |
+| `THZ` | `JFELFULL` with a THz-driven 0.6 THz dielectric-lined waveguide in S04 |
 
 A `.def` picks a layout other than the default with a top-level
 `default_layout: SP2` (SIMBA >= 0.7.0).
@@ -34,12 +35,13 @@ A `.def` picks a layout other than the default with a top-level
 | `Lattices/jfel_compression.def` | From the saved injector beam to just after the VBC (S06) |
 | `Lattices/jfel_laser_heater.def` | As `jfel_compression`, in the `LH` layout: a laser heater (chicane + undulator) in S04, the VBC eased to keep the nominal compression |
 | `Lattices/jfel_dlw.def` | As `jfel_compression`, in the `DLW` layout: a 0.5 m dielectric-lined waveguide (THz structure) in S04 |
+| `Lattices/jfel_thz.def` | As `jfel_compression`, in the `THZ` layout: a 0.5 m, 0.6 THz dielectric-lined waveguide in S04, driven by an external THz pulse |
 | `Lattices/jfel_match_undulator.def` | Linac to S13, S13 matched into the undulator, and the undulator |
 | `Lattices/jfel_fel.def` | Start-to-end FEL: linac (elegant, wakes + CSR) from the saved injector beam, then Genesis 4 steady-state (`FEL_ST`) or time-dependent (`FEL_TD`) |
 | `Lattices/jfel_plasma.def` | Start-to-end plasma end-station (`PWA` layout): linac (elegant), S13 final focus (Ocelot matcher), plasma (Wake-T, or FBPIC), spectrometer (elegant) |
 | `Lattices/jfel_rr.def` | Start-to-end radiation reaction (`RRX` layout): linac (elegant), S13 final focus (Ocelot matcher), head-on collision with an a0 = 6.8 laser pulse (Ptarmigan), spectrometer (elegant; photons carried through) |
 | `Generators/make_injector_beam.py` | Runs the ASTRA injector (32768 particles) and saves `Data_Files/jfel_injector_S02.openpmd.hdf5`, the input to the lattices above |
-| `Generators/make_dlw_wake.py` | Computes the longitudinal wake of a round dielectric-lined waveguide (synchronous TM0n modes) and saves `Data_Files/S04_DLW.hdf5`, the S04 THz structure's wake |
+| `Generators/make_dlw_wake.py` | Computes the longitudinal wake of a round dielectric-lined waveguide (synchronous TM0n modes) and saves `Data_Files/S04_DLW.hdf5`, the S04 THz structure's wake (`--a 0.5e-3 --b 0.53e-3 --output Data_Files/S04_DLW600.hdf5` for the 0.6 THz one) |
 | `Scripts/run_example.py` | Runs any lattice; summarises the beam after each section (charge, energy, spread, emittance, size, length, peak current) |
 | `Scripts/compare_codes.py` | `jfel_linac_codes` in several codes from the same beam, compared at every common screen (SIMBA's `test_jfel_code_comparison` as a script) |
 | `Scripts/scan_compression.py` | Chicane angle x L4H phase scan of the compression |
@@ -51,6 +53,7 @@ A `.def` picks a layout other than the default with a top-level
 | `Scripts/measure_spectrum.py` | A simulated spectrometer measurement: camera image (sensor, resolution, noise) of `run_plasma`'s beam, analysed into a spectrum and compared with the tracked one |
 | `Scripts/run_laser_heater.py` | Runs `jfel_laser_heater` over a scan of laser pulse energy: slice energy spread after the heater (against LAURA's prediction) and after the VBC, peak current, and the VBC's Landau damping of microbunching |
 | `Scripts/run_dlw.py` | Runs `jfel_dlw` with the THz structure's wake off and on: its energy loss (the THz pulse) and the modulation along the bunch against the analytic wake potential, and the beam after the VBC |
+| `Scripts/run_thz.py` | Runs `jfel_thz` over a scan of THz pulse energy: the energy modulation (against the drive voltage expected from the pulse) and the current spikes after the VBC (`--plot` for the phase space and current of each run, `--delay` for the pulse timing) |
 
 ```bash
 python JFEL/Scripts/compare_codes.py --physics none --plot none.png
@@ -64,6 +67,8 @@ python JFEL/Scripts/measure_spectrum.py --plot
 python JFEL/Scripts/run_rr.py --ptarmigan ~/ptarmigan/target/release/ptarmigan
 python JFEL/Scripts/run_laser_heater.py --code ocelot
 python JFEL/Scripts/run_dlw.py --code ocelot
+python JFEL/Scripts/run_thz.py --plot thz.png
+python JFEL/Scripts/run_thz.py --code ocelot --energies 0 3 30 --delay 100
 python JFEL/Scripts/run_example.py jfel_linac_codes --code Linac=ocelot --bc-angle 0.12
 ```
 
@@ -414,7 +419,7 @@ side. It is a 0.5 m round dielectric-lined waveguide, 1 mm vacuum radius,
 - The modes solve the v_ph = c dispersion relation exactly, not in the
   thin-layer limit (k sqrt(eps - 1) (b - a) ~ 0.8 here, so that formula would
   be 9% high). Their loss factors come from each mode's stored energy and
-  group velocity. Twenty modes add up to 99.8% of the exact
+  group velocity. Twenty modes add up to 99.2% of the exact
   W(0+) = Z0 c / (pi a^2) = 3.6e16 V/C/m, which the generator checks.
 - The table runs to 4 mm, longer than the ~2 mm bunch at S04. elegant's RFCW
   stops if the bunch is longer than its wake table, and Ocelot drops the
@@ -439,7 +444,7 @@ side. It is a 0.5 m round dielectric-lined waveguide, 1 mm vacuum radius,
 | Code | mean dE [keV] (analytic) | peak-to-peak dE [keV] (analytic) | rms residual [keV] | THz pulse [uJ] |
 |---|---|---|---|---|
 | elegant | -11.5 (-11.5) | 659.3 (659.1) | 0.42 | 2.9 |
-| Ocelot | -10.2 (-11.5) | 658.4 (659.2) | 0.53 | 2.6 |
+| Ocelot | -10.2 (-11.5) | 658.3 (659.2) | 0.52 | 2.6 |
 
 - "Analytic" is the wake potential of the beam entering the structure, at each
   particle, against its tracked energy change across it. The THz pulse energy
@@ -453,9 +458,9 @@ After the VBC (nominal settings, not retuned):
 | Code | wake | sigma_t [fs] | I_peak [A] | spikiness | spread [%] |
 |---|---|---|---|---|---|
 | elegant | off | 153 | 577 | 1.22 | 0.94 |
-| elegant | on | 343 | 1121 | 5.33 | 0.99 |
+| elegant | on | 343 | 1118 | 5.32 | 0.99 |
 | Ocelot | off | 177 | 516 | 1.27 | 0.94 |
-| Ocelot | on | 366 | 1121 | 5.68 | 1.00 |
+| Ocelot | on | 366 | 1121 | 5.69 | 1.00 |
 
 The structure takes little energy from the bunch, but it leaves a 0.66 MeV
 peak-to-peak modulation over about 1.5 TM01 periods. Its slope (~1.6 MeV/mm)
@@ -465,6 +470,69 @@ different amounts. The bunch comes out as two current horns ~0.75 ps apart:
 ~400 fs at ~90 A between them. Both codes give the same profile. Keeping the
 nominal compression with the structure in place would need a weaker structure
 (a larger aperture, or shorter), or the VBC/L4H retuned.
+
+## THz-driven structure
+
+The `THZ` layout (section `S04_THZ`) puts the same kind of structure in the same
+place, now driven by an external multi-cycle THz pulse (as from a laser by
+optical rectification): `JFEL-S04-RF-THZ-01`, a 0.5 m dielectric-lined
+waveguide with 0.5 mm vacuum radius and a 30 um quartz lining, whose TM01 mode
+is at 0.608 THz (0.49 mm) with v_g = 0.83 c. Its own wake is
+`Data_Files/S04_DLW600.hdf5` (`make_dlw_wake.py --a 0.5e-3 --b 0.53e-3`).
+
+- The drive is an `RFCavity` at the TM01 frequency, voltage = the energy gain
+  from the pulse, carrying the structure's wake (elegant `RFCW`, Ocelot `Cavity`
+  plus a `Wake` process). A Gaussian pulse of energy U and FWHM tau has
+  P = 0.94 U / tau and E_z^2 = 4 kappa (1 - beta_g) P / (beta_g c) on axis, from
+  the mode's loss factor and group velocity.
+- The bunch (at c) overtakes the pulse, slipping 0.68 ps/mm, so a 20 ps pulse
+  is with a particle for only ~40 mm of the 0.5 m. Each particle gets the whole
+  overlap integral of the envelope, so the head and tail see the same voltage:
+  an RF cavity is exact here, and a pulse envelope along the bunch is not
+  needed. Neither code could model one anyway: elegant's `RAMPRF` reads its
+  voltage waveform once per pass, at the bunch's arrival, not per particle.
+  The approximation fails only if the pulse meets the bunch within a few cm of
+  either end of the structure (`--delay` beyond ~±140 ps).
+- Needs LAURA's `feature/wiggler-modulator` fix: an unpowered `RFCW` (the
+  U = 0 runs) was written with `body_focus_model = SRS`, which loses every
+  particle in elegant.
+
+`run_thz.py` (20 ps, crest at the bunch centre), the modulation from the drive
+against the expected voltage:
+
+| U [uJ] | E_z [MV/m] | expected [kV] | elegant [kV] | Ocelot [kV] |
+|---|---|---|---|---|
+| 1 | 2.87 | 122.6 | 122.6 | 122.7 |
+| 3 | 4.96 | 212.3 | 212.3 | 212.5 |
+| 10 | 9.06 | 387.6 | 387.6 | 388.0 |
+| 30 | 15.70 | 671.4 | 671.4 | 672.1 |
+
+The tracked amplitude is the energy change across the structure minus that of
+the U = 0 run, fitted to V cos(w t + phi); the phase is within 0.6 deg of crest
+in both codes. The structure's own wake puts ~0.2 MV of TM01 modulation on the
+bunch even with no pulse, as large as the drive at ~3 uJ.
+
+After the VBC (nominal settings):
+
+| U [uJ] | elegant sigma_t [fs] | elegant I_peak [A] | elegant spikes (spacing [fs]) | Ocelot sigma_t [fs] | Ocelot I_peak [A] | Ocelot spikes (spacing [fs]) |
+|---|---|---|---|---|---|---|
+| wake off | 153 | 577 | 1 | 177 | 516 | 1 |
+| 0 | 271 | 584 | 5 (246) | 291 | 617 | 5 (264) |
+| 1 | 328 | 460 | 5 (250) | 348 | 571 | 5 (260) |
+| 3 | 377 | 405 | 6 (233) | 399 | 412 | 5 (305) |
+| 10 | 488 | 343 | 7 (293) | 508 | 313 | 6 (316) |
+| 30 | 680 | 241 | 6 (421) | 700 | 221 | 7 (412) |
+
+`--plot` shows why. The wake and the drive both add a 1.65 ps ripple to the
+bunch's chirp. Once the ripple's slope (2 pi f V, 2.5 MeV/ps at 30 uJ) is
+comparable to the chirp, there are stretches where the energy falls along the
+bunch. The over-compressing VBC then turns each turning point of the energy
+into a spike and stretches the bunch between them. So more drive lengthens the
+bunch and lowers its peak current, and the spikes sit 230-420 fs apart rather
+than at a single bunching frequency. Spikes are counted as current peaks (5 fs
+bins, smoothed over 10 fs) standing at least 30% above their surroundings and
+at least a quarter of the highest; the counts are within one of each other
+between the codes, while sigma_t and I_peak agree closely.
 
 ## Open items
 

@@ -1,0 +1,26 @@
+# JFEL with a THz-driven structure (THZ layout): from the saved injector beam
+# through L02, L03, a 0.6 THz dielectric-lined waveguide in S04
+# (JFEL-S04-RF-THZ-01, 0.5 m: an RF cavity at its TM01 frequency, carrying its
+# own wake), L4H and the VBC, to just after it (S06).
+# Used by Scripts/run_thz.py, which scans the THz pulse energy.
+default_layout: THZ
+files:
+  THZ:
+    code: elegant
+    input:
+      particle_definition: '$master_lattice$Data_Files/jfel_injector_S02'
+      twiss:
+        beta_x: 20
+        alpha_x: 0
+        beta_y: 10
+        alpha_y: 0
+    output:
+      start_element: JFEL-S02-SIM-APER-01
+      end_element: JFEL-S06-SIM-MARK-01
+groups:
+  bunch_compressor:
+    type: chicane
+    elements: [JFEL-VBC-MAG-DIP-01, JFEL-VBC-MAG-DIP-02, JFEL-VBC-MAG-DIP-03, JFEL-VBC-MAG-DIP-04]
+layout: "./layouts.yaml"
+section: "./sections.yaml"
+element_list: "./YAML/"

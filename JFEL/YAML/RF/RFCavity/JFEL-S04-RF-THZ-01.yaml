@@ -1,0 +1,19 @@
+name: JFEL-S04-RF-THZ-01
+hardware_class: RF
+hardware_type: RFCavity
+machine_area: S04
+cavity:
+  cell_length: 1.0
+  frequency: 607700000000.0
+  n_cells: 0.5
+  phase: 0.0
+physical:
+  length: 0.5
+  middle:
+    z: 19.86
+simulation:
+  field_amplitude: 0.0
+  n_kicks: 50
+  wakefield_definition: $master_lattice$Data_Files/S04_DLW600.hdf5
+  z_column: z
+  wz_column: Wz
