@@ -1,0 +1,37 @@
+# jfel_linac_codes.def with the bunch compressor (VBC) in CSRTrack, which tracks
+# only dipoles and drifts: elegant from the saved injector beam to the chicane,
+# CSRTrack through it (projected 1D CSR by default; csr_mode 3D is csr_g_to_p,
+# much slower), elegant on to the undulator entrance.
+# Used by Scripts/compare_codes.py --codes ... csrtrack.
+files:
+  Linac:
+    code: elegant
+    input:
+      particle_definition: '$master_lattice$Data_Files/jfel_injector_S02'
+      twiss:
+        beta_x: 20
+        alpha_x: 0
+        beta_y: 10
+        alpha_y: 0
+    output:
+      start_element: JFEL-S02-SIM-APER-01
+      end_element: JFEL-S05-SIM-MARK-01
+  VBC:
+    code: csrtrack
+    csr:
+      csr_mode: 1D
+    output:
+      start_element: JFEL-S05-SIM-MARK-01
+      end_element: JFEL-VBC-SIM-MARK-01
+  Main:
+    code: elegant
+    output:
+      start_element: JFEL-VBC-SIM-MARK-01
+      end_element: JFEL-FEL-SIM-MARK-01
+groups:
+  bunch_compressor:
+    type: chicane
+    elements: [JFEL-VBC-MAG-DIP-01, JFEL-VBC-MAG-DIP-02, JFEL-VBC-MAG-DIP-03, JFEL-VBC-MAG-DIP-04]
+layout: "./layouts.yaml"
+section: "./sections.yaml"
+element_list: "./YAML/"

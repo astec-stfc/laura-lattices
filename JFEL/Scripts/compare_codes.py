@@ -18,6 +18,15 @@ does not model one ignores it, with a warning from SIMBA):
     all    wakes + CSR + LSC
 --check applies the pairwise ceilings from the SIMBA test (measured with its
 default settings) and exits 1 if any pair disagrees by more.
+
+"csrtrack" in --codes is a reference for the chicane's CSR: CSRTrack tracks only
+dipoles and drifts, so it runs the bunch compressor alone (Lattices/
+jfel_linac_csrtrack.def), with elegant before and after it. --csrtrack-mode 1D
+is its projected method (fast); 3D is csr_g_to_p (much slower). It has no
+screen inside the chicane, so the VBC screen drops out of the common set.
+
+    python JFEL/Scripts/compare_codes.py --physics csr --codes elegant ocelot csrtrack \\
+        --runtime none --simcodes ~/Documents/simcodes/SimCodes
 """
 
 import argparse
@@ -82,26 +91,32 @@ def track(code, args):
     directory = os.path.abspath(os.path.join(args.dir, code))
     runtime = None if str(args.runtime).lower() == "none" else args.runtime
     f = fw.Framework(master_lattice=JFEL + "/", directory=directory, clean=True,
-                     verbose=False, container_runtime=runtime)
+                     verbose=False, container_runtime=runtime, simcodes=args.simcodes)
     if args.libtao:
         f.executables.define_tao_command(location=[args.libtao])
-    f.loadSettings("Lattices/jfel_linac_codes.def")
+    if code == "csrtrack":
+        f.loadSettings("Lattices/jfel_linac_csrtrack.def")  # elegant / CSRTrack (VBC) / elegant
+        lines = ["Linac", "VBC", "Main"]
+        f.latticeObjects["VBC"].file_block["csr"]["csr_mode"] = args.csrtrack_mode
+    else:
+        f.loadSettings("Lattices/jfel_linac_codes.def")
+        lines = ["Linac"]
+        f.change_Lattice_Code("Linac", code)
     if args.bc_angle is not None:
         f["bunch_compressor"].set_angle(args.bc_angle)
-    f.change_Lattice_Code("Linac", code)
-    line = f.latticeObjects["Linac"]
-    for flag, value in PHYSICS[args.physics].items():
-        setattr(line, flag, value)
-    if args.physics in SPACE_CHARGE_3D:
-        # SIMBA's Ocelot and ImpactX take 3D space charge from the line's
-        # `charge: space_charge_mode`, not from a flag.
-        line.file_block.setdefault("charge", {})["space_charge_mode"] = "3d"
-    if PHYSICS[args.physics]["csr_enable"]:
-        # SIMBA's Ocelot only adds CSR when the line also has a `csr:` block
-        # (over the whole line if it gives no start/end); other codes need only
-        # csr_enable.
-        line.file_block.setdefault("csr", {})
-    f.track(files=["Linac"], check_lattice=False)
+    for line in (f.latticeObjects[name] for name in lines):
+        for flag, value in PHYSICS[args.physics].items():
+            setattr(line, flag, value)
+        if args.physics in SPACE_CHARGE_3D:
+            # SIMBA's Ocelot and ImpactX take 3D space charge from the line's
+            # `charge: space_charge_mode`, not from a flag.
+            line.file_block.setdefault("charge", {})["space_charge_mode"] = "3d"
+        if PHYSICS[args.physics]["csr_enable"]:
+            # SIMBA's Ocelot only adds CSR when the line also has a `csr:` block
+            # (over the whole line if it gives no start/end); other codes need only
+            # csr_enable.
+            line.file_block.setdefault("csr", {})
+    f.track(files=lines, check_lattice=False)
 
     stats = {}
     for name in sorted(os.listdir(directory)):
@@ -125,6 +140,9 @@ def main():
     parser.add_argument("--dir", default="jfel_compare")
     parser.add_argument("--runtime", default="docker",
                         help="container runtime for elegant/Bmad etc.: docker, apptainer or none")
+    parser.add_argument("--simcodes", help="local SimCodes directory (ASTRA, CSRTrack, ...) for --runtime none")
+    parser.add_argument("--csrtrack-mode", choices=["1D", "3D"], default="1D",
+                        help="CSRTrack's CSR method: 1D projected (fast) or 3D csr_g_to_p (slow)")
     acc_root = os.environ.get("ACC_ROOT_DIR")
     parser.add_argument("--libtao", default=os.path.join(acc_root, "production", "lib", "libtao.so") if acc_root else None,
                         help="Bmad's libtao.so (default: $ACC_ROOT_DIR/production/lib/libtao.so)")

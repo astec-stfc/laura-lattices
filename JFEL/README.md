@@ -32,6 +32,7 @@ A `.def` picks a layout other than the default with a top-level
 |---|---|
 | `Lattices/jfel_combined.def` | ASTRA injector -> elegant linac -> Genesis (steady-state) FEL |
 | `Lattices/jfel_linac_codes.def` | Linac + VBC + main linac from the saved injector beam to the undulator entrance |
+| `Lattices/jfel_linac_csrtrack.def` | As `jfel_linac_codes`, with the VBC alone in CSRTrack (dipoles and drifts only) and elegant before and after it |
 | `Lattices/jfel_compression.def` | From the saved injector beam to just after the VBC (S06) |
 | `Lattices/jfel_laser_heater.def` | As `jfel_compression`, in the `LH` layout: a laser heater (chicane + undulator) in S04, the VBC eased to keep the nominal compression |
 | `Lattices/jfel_dlw.def` | As `jfel_compression`, in the `DLW` layout: a 0.5 m dielectric-lined waveguide (THz structure) in S04 |
@@ -58,6 +59,7 @@ A `.def` picks a layout other than the default with a top-level
 ```bash
 python JFEL/Scripts/compare_codes.py --physics none --plot none.png
 python JFEL/Scripts/compare_codes.py --physics csr --codes elegant ocelot impactx bmad
+python JFEL/Scripts/compare_codes.py --physics csr --codes elegant ocelot csrtrack --runtime none --simcodes ~/Documents/simcodes/SimCodes
 python JFEL/Scripts/scan_compression.py --plot scan.png
 python JFEL/Scripts/optimise_compression.py --target 1000
 python JFEL/Scripts/match_to_undulator.py
@@ -79,7 +81,8 @@ follow the global geometry, such as Bmad -- sees the same chicane.
 ### Requirements
 
 - ASTRA, elegant (and Genesis, OPAL, CSRTrack) through a container runtime:
-  `--runtime docker` (default) or `apptainer`.
+  `--runtime docker` (default) or `apptainer`; or installed locally, with
+  `--runtime none --simcodes <SimCodes directory>` where the script has it.
 - Bmad: `export ACC_ROOT_DIR=<bmad-ecosystem>` so that
   `$ACC_ROOT_DIR/production/lib/libtao.so` is found (or `--libtao`).
   If loading it fails with `undefined symbol: gsl_...`, the GSL bundled with
@@ -148,6 +151,7 @@ sigma_z 87.1 um, eps_nx 0.762 um, sigma_x 48.5 um, sigma_y 39.5 um):
 | wakes | elegant | 0.146 | 0.762 | 0.792 | 49.5 | 40.6 | 48.2 |
 | wakes | Ocelot | 0.118 | 0.759 | 0.806 | 48.6 | 39.5 | 55.3 |
 | CSR | Bmad | 0.071 | 2.20 | 0.812 | 105.7 | 40.0 | 87.0 |
+| CSR | CSRTrack (VBC; elegant elsewhere) | 0.052 | 2.82 | 0.829 | 121.6 | 15.8 | 82.3 |
 | CSR | elegant | 0.051 | 2.33 | 0.797 | 109.3 | 40.6 | 81.5 |
 | CSR | ImpactX | 0.082 | 2.45 | 0.796 | 86.2 | 39.6 | 90.1 |
 | CSR | Ocelot | 0.072 | 4.04 | 0.812 | 178.5 | 40.1 | 88.2 |
@@ -164,6 +168,21 @@ sigma_z 87.1 um, eps_nx 0.762 um, sigma_x 48.5 um, sigma_y 39.5 um):
   steady-state CSR in the bends; elegant and Bmad also downstream of them),
   though ImpactX's sigma_x is up to 40% smaller; Ocelot gives about twice the
   others' growth and is the outlier.
+- **CSRTrack** as a reference for the chicane (`--codes ... csrtrack`; its 1D
+  projected method, `--csrtrack-mode 1D`): eps_nx 2.80 um at the VBC exit
+  against elegant's 2.31 and Ocelot's 4.07, so it sides with elegant, Bmad and
+  ImpactX, ~20% above elegant; the difference is all made in the chicane.
+  The CSR kick on the centroid differs (VBC exit: x 18.5 um, x' 7 urad in
+  elegant; -30 um, 28 urad in CSRTrack), which reaches the undulator as -26
+  against -131 um. Without CSR CSRTrack matches elegant to 0.04% in eps_nx and
+  sigma_x and 1% in sigma_z. **sigma_y differs, with or without CSR**:
+  CSRTrack's dipole edges are hard (it has no fringe-field integral), so they
+  focus ~8% harder vertically than elegant's (fint 0.5, hgap 16 mm); sigma_y at
+  the VBC exit is 287 um against 328, and the mismatch grows to 15.8 against
+  40.6 um at the undulator. elegant with the gap set to zero gives 286 and
+  15.5 um. Its 3D method (`--csrtrack-mode 3D`, csr_g_to_p) is much slower and
+  has not been run here. CSRTrack has no screen inside the chicane, so the
+  comparison has 67 screens in common.
 - **3D space charge** matters for this 250 pC, 3 ps beam at 35-120 MeV: eps_nx
   grows 20-40% and the beam arrives at the undulator mismatched (sigma_x
   62-75 um against 48.5 um). The three codes agree to 10-25% along the line;
@@ -536,6 +555,6 @@ between the codes, while sigma_t and I_peak agree closely.
 
 ## Open items
 
-- A reference CSR calculation (e.g. CSRTrack) for the chicane, to set against
-  the spread between codes above.
+- CSRTrack's 3D (csr_g_to_p) CSR for the chicane, against its 1D projected
+  result above.
 - RF-structure wakefields in ImpactX (not modelled at present).
