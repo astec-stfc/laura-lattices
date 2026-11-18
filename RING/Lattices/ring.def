@@ -1,0 +1,15 @@
+# The whole ring, once round, with its periodic optics. The scripts set the
+# code and the rest of the `tracking:` block (turns, radiation, ramp, ...).
+files:
+  RING:
+    code: xsuite
+    input:
+      particle_definition: 'RING-SIM-START-01'
+    tracking:
+      periodic: true
+    output:
+      start_element: RING-SIM-START-01
+      end_element: RING-SIM-END-01
+layout: "./layouts.yaml"
+section: "./sections.yaml"
+element_list: "./elements.yaml"

@@ -22,6 +22,7 @@ jfel = ["laura-lattices-jfel"]
 plasma = ["laura-lattices-plasma"]
 erl = ["laura-lattices-erl"]
 secondary = ["laura-lattices-secondary"]
+ring = ["laura-lattices-ring"]
 
 [tool.setuptools]
 packages = [
@@ -30,6 +31,7 @@ packages = [
     "laura_lattices.PLASMA",
     "laura_lattices.ERL",
     "laura_lattices.SECONDARY",
+    "laura_lattices.RING",
 ]
 
 [tool.setuptools.package-dir]
@@ -40,6 +42,7 @@ packages = [
 "laura_lattices.PLASMA" = "PLASMA"
 "laura_lattices.ERL" = "ERL"
 "laura_lattices.SECONDARY" = "SECONDARY"
+"laura_lattices.RING" = "RING"
 
 [tool.setuptools.package-data]
 "*" = [

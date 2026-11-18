@@ -1,0 +1,42 @@
+# The ring is one closed section: four sectors, each two arc cells and a
+# straight cell. SECTOR, ARC and STRAIGHT are lines rather than sections (no
+# layout lists them), defined once and repeated.
+sections:
+  RING:
+    elements:
+      - RING-SIM-START-01
+      - SECTOR: {repeat: 4}
+      - RING-SIM-END-01
+    geometry: closed
+    reference_energy: 2.0e+9   # eV, the flat-top
+
+  SECTOR:
+    - RING-SEC-DIA-BPM-01
+    - ARC: {repeat: 2}
+    - STRAIGHT
+
+  ARC:
+    - RING-SEC-MAG-QF-01
+    - RING-SEC-DRIFT-01
+    - RING-SEC-MAG-SF-01
+    - RING-SEC-DRIFT-01
+    - RING-SEC-MAG-DIP-01
+    - RING-SEC-DRIFT-02
+    - RING-SEC-MAG-QD-01
+    - RING-SEC-DRIFT-01
+    - RING-SEC-MAG-SD-01
+    - RING-SEC-DRIFT-01
+    - RING-SEC-MAG-DIP-01
+    - RING-SEC-DRIFT-02
+
+  STRAIGHT:
+    - RING-SEC-MAG-QF-01
+    - RING-SEC-DRIFT-03
+    - RING-SEC-DRIFT-04
+    - RING-SEC-RF-CAV-01
+    - RING-SEC-DRIFT-04
+    - RING-SEC-DRIFT-02
+    - RING-SEC-MAG-QD-01
+    - RING-SEC-DRIFT-03
+    - RING-SEC-DRIFT-05
+    - RING-SEC-DRIFT-02

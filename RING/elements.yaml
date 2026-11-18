@@ -1,0 +1,135 @@
+# RING: a small electron booster, 100 MeV to 2 GeV. Not a real machine.
+#
+# Four identical sectors (superperiods), each two FODO arc cells and one
+# straight cell, C = 68.4 m. The straight cell is an arc cell with its dipoles
+# and sextupoles left out; the first half of it holds the RF cavity.
+#
+#   arc cell (5.7 m):      QF D1 SF D2 B D3 | QD D1 SD D2 B D3
+#   straight cell (5.7 m): QF D45 DS CAV DS D3 | QD D45 DB D3
+#
+# Every element is defined once: sections.yaml repeats the cells, and LAURA
+# numbers the copies (RING-SEC-MAG-QF-01.1, .2, ...). The quadrupoles and
+# sextupoles are therefore powered as two families each.
+#
+# Elements are placed sequentially, by the section order and the lengths
+# below. Four sectors of pi/2 each close the ring exactly.
+#
+# The design (matched in Xsuite, with the dipole edges as below; RF off):
+#   tunes 3.18 / 2.27, chromaticity +1.0 / +0.9, momentum compaction 0.0806,
+#   beta_x,y <= 8.8 / 9.8 m, D_x 0.14 - 2.70 m.
+# With the RF on, the cavities sit at D_x = 1.7 m, so the 6D optics move
+# slightly (Q_x 3.179, alpha_c 0.0801, beta_x 8.54 m at the start).
+# At 2 GeV: U0 = 292 keV/turn, damping times 16.7k / 13.7k / 6.3k turns
+# (J_x = 0.82: the sector bends sit in large dispersion), natural emittance
+# 778 nm, energy spread 7.5e-4, Q_s = 0.029 with the RF below.
+
+_templates:
+
+  MARKER:
+    name: MARKER
+    hardware_class: Simulation
+    hardware_type: Marker
+    machine_area: TEMPLATE
+    physical:
+      length: 0.0
+
+  DRIFT:
+    name: DRIFT
+    hardware_class: Drift
+    hardware_type: Drift
+    machine_area: TEMPLATE
+    physical:
+      length: 0.0
+
+# ---------------------------------------------------------------- ring
+
+RING-SIM-START-01: {name: RING-SIM-START-01, inherits_from: MARKER, machine_area: RING}
+RING-SIM-END-01: {name: RING-SIM-END-01, inherits_from: MARKER, machine_area: RING}
+
+# ---------------------------------------------------------------- sector
+# One BPM at the start of each sector.
+
+RING-SEC-DIA-BPM-01:
+  name: RING-SEC-DIA-BPM-01
+  hardware_class: Diagnostic
+  hardware_type: Beam_Position_Monitor
+  machine_area: SEC
+  physical:
+    length: 0.0
+
+# Quadrupoles: 0.25 m. Sextupoles: 0.15 m (arc cells only; they set the
+# chromaticity to +1 in both planes).
+RING-SEC-MAG-QF-01:
+  name: RING-SEC-MAG-QF-01
+  hardware_class: Magnet
+  hardware_type: Quadrupole
+  machine_area: SEC
+  physical: {length: 0.25}
+  magnetic: {length: 0.25, magnet_type: quadrupole, k1l: 0.463317}
+
+RING-SEC-MAG-QD-01:
+  name: RING-SEC-MAG-QD-01
+  hardware_class: Magnet
+  hardware_type: Quadrupole
+  machine_area: SEC
+  physical: {length: 0.25}
+  magnetic: {length: 0.25, magnet_type: quadrupole, k1l: -0.422169}
+
+RING-SEC-MAG-SF-01:
+  name: RING-SEC-MAG-SF-01
+  hardware_class: Magnet
+  hardware_type: Sextupole
+  machine_area: SEC
+  physical: {length: 0.15}
+  magnetic: {length: 0.15, magnet_type: sextupole, k2l: 0.750641}
+
+RING-SEC-MAG-SD-01:
+  name: RING-SEC-MAG-SD-01
+  hardware_class: Magnet
+  hardware_type: Sextupole
+  machine_area: SEC
+  physical: {length: 0.15}
+  magnetic: {length: 0.15, magnet_type: sextupole, k2l: -1.506856}
+
+# Dipole: 22.5 deg sector bend, 1.9 m (rho = 4.838 m, 1.38 T at 2 GeV), 30 mm
+# gap. The fringe-field integral is stated, as codes left to their own
+# defaults differ (elegant 0.5, Ocelot 0).
+RING-SEC-MAG-DIP-01:
+  name: RING-SEC-MAG-DIP-01
+  hardware_class: Magnet
+  hardware_type: Dipole
+  machine_area: SEC
+  physical: {length: 1.9}
+  magnetic:
+    length: 1.9
+    magnet_type: dipole
+    angle: 0.39269908169872414   # pi / 8, in full: the ring has to close
+    gap: 0.030
+    edge_field_integral: 0.5
+
+# RF: one 500 MHz single-cell cavity per sector, 0.3 MV each (1.2 MV in all).
+# Harmonic 114: f = 114 c / C. `phase` is off crest: -90 is the zero crossing
+# on the stable slope above transition (a stationary bucket). The beam slides
+# to the synchronous phase by itself once it radiates or the ring ramps. On
+# crest (0) is halfway between the stable and unstable crossings, and the
+# codes' closed-orbit searches split between them.
+RING-SEC-RF-CAV-01:
+  name: RING-SEC-RF-CAV-01
+  hardware_class: RF
+  hardware_type: RFCavity
+  machine_area: SEC
+  physical: {length: 0.3}
+  simulation:
+    field_amplitude: 0.3e+6       # the voltage [V]
+  cavity:
+    structure_type: StandingWave
+    frequency: 499654096.6666667
+    phase: -90.0
+    n_cells: 1
+    cell_length: 0.3
+
+RING-SEC-DRIFT-01: {name: RING-SEC-DRIFT-01, inherits_from: DRIFT, machine_area: SEC, physical: {length: 0.15}}   # D1, D2
+RING-SEC-DRIFT-02: {name: RING-SEC-DRIFT-02, inherits_from: DRIFT, machine_area: SEC, physical: {length: 0.25}}   # D3
+RING-SEC-DRIFT-03: {name: RING-SEC-DRIFT-03, inherits_from: DRIFT, machine_area: SEC, physical: {length: 0.45}}   # D45: D1 + sextupole + D2
+RING-SEC-DRIFT-04: {name: RING-SEC-DRIFT-04, inherits_from: DRIFT, machine_area: SEC, physical: {length: 0.8}}    # DS, either side of the cavity
+RING-SEC-DRIFT-05: {name: RING-SEC-DRIFT-05, inherits_from: DRIFT, machine_area: SEC, physical: {length: 1.9}}    # DB, in place of a dipole

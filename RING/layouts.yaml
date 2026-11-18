@@ -1,0 +1,7 @@
+# RING beam path: the ring, once round. How many turns, and with what
+# physics, is the study's (the `tracking:` block of each Lattices/*.def).
+default_layout: RING
+particle: Electron
+layouts:
+  RING:
+    - RING

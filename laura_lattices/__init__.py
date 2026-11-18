@@ -16,7 +16,7 @@ Usage::
     # Or pass the module directly
     lattice = LAURA(lattice=JFEL)
 
-Available machines: JFEL, PLASMA, ERL, SECONDARY
+Available machines: JFEL, PLASMA, ERL, SECONDARY, RING
 
 Each machine module exposes:
     - layout: str       — path to layouts.yaml
@@ -30,7 +30,7 @@ Each machine module exposes:
 from typing import List
 import importlib
 
-MACHINES: List[str] = ["JFEL", "PLASMA", "ERL", "SECONDARY"]
+MACHINES: List[str] = ["JFEL", "PLASMA", "ERL", "SECONDARY", "RING"]
 
 
 def _lazy_import_machine(name: str):
@@ -78,4 +78,4 @@ def get_machine(name: str):
     return _lazy_import_machine(name)
 
 
-__all__ = ["JFEL", "PLASMA", "ERL", "SECONDARY", "get_machine", "MACHINES"]
+__all__ = ["JFEL", "PLASMA", "ERL", "SECONDARY", "RING", "get_machine", "MACHINES"]
