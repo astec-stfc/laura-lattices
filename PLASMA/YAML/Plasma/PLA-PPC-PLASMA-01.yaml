@@ -1,9 +1,12 @@
-# Plasma photocathode (collinear "Trojan horse") injection stage, FBPIC only.
+# Plasma photocathode (collinear "Trojan horse") injection stage, a PIC code
+# only (FBPIC or WarpX).
 #
-# A 200 pC, 1 GeV drive bunch (Data_Files/ppc_driver) blows out a pre-ionized
-# hydrogen plasma (1e23 m^-3 electrons) doped with neutral helium. Neither the
-# bunch (~20 GV/m) nor its wake (~40 GV/m) reaches the ~105 GV/m that ionizes
-# helium. A weak, tightly focused laser co-propagating at the wake's
+# A 600 pC, 20 fs, 1 GeV drive bunch (Data_Files/ppc_driver; 12.8 kA, 2I/I_A =
+# 1.5) blows out a pre-ionized hydrogen plasma (1e23 m^-3 electrons) doped with
+# neutral helium, deeply enough to trap what the laser frees. The bunch's field
+# (~45 GV/m) stays below half the ~105 GV/m that ionizes helium; its wake's, at
+# the back of the bubble, is to be checked in a run. A weak, tightly focused
+# laser co-propagating at the wake's
 # zero-field point (xi = -34 um, where the potential peaks) ionizes the helium
 # around its focus, 0.4 mm into the stage; the electrons freed there are
 # trapped and accelerated, giving a low-emittance witness.

@@ -9,7 +9,7 @@ definition.
 | Lattice | Stage | Based on |
 |---|---|---|
 | `Lattices/pwfa_single.def` | Beam-driven: 500 pC / 1 GeV driver, 50 pC / 100 MeV witness, 1 cm at 1e23 m⁻³, then 0.5 m drift to a screen (Ocelot) | Wake-T `tests/test_multibunch.py` |
-| `Lattices/plasma_photocathode.def` | Plasma photocathode: 200 pC / 1 GeV driver in H plasma doped with He; a collinear a0 = 0.025 laser ionizes He inside the wake (1 mm, FBPIC), the witness is accelerated over 2 cm (Wake-T), then a 0.5 m drift to a screen (Ocelot) | Collinear Trojan-horse injection |
+| `Lattices/plasma_photocathode.def` | Plasma photocathode: 600 pC / 20 fs / 1 GeV driver in H plasma doped with He; a collinear a0 = 0.025 laser ionizes He inside the wake (1 mm, FBPIC), the witness is accelerated over 2 cm (Wake-T), then a 0.5 m drift to a screen (Ocelot) | Collinear Trojan-horse injection |
 | `Lattices/pwfa_ramps.def` | `pwfa_single`'s stage between 2 mm inverse-square matching ramps (n0/25 at the ends), beams matched at the ramp entrance; then 0.5 m drift to a screen (Ocelot) | Adiabatic matching (β ∝ n^-1/2) |
 | `Lattices/lwfa_single.def` | Laser-driven, external injection: a0 = 3, w0 = 40 µm, 30 fs laser guided in a matched parabolic channel, 1 mm ramps + 1 cm plateau at 1e23 m⁻³, 30 pC / 100 MeV witness; then 0.5 m drift to a screen (Ocelot) | Wake-T tutorial 01, part 3 |
 | `Lattices/lwfa_staging.def` | Two laser-driven stages (a0 = 3, w0 = 40 µm, 2 cm each at 1e23 m⁻³, each with its own laser) coupled by 0.1 m drift + 2 cm, 950 T/m active plasma lens + 0.1 m drift that images stage 1 into stage 2; then 0.5 m drift to a screen (Ocelot) | Wake-T tutorial 02, extended to a second stage |
@@ -96,19 +96,30 @@ The FBPIC wake matches Wake-T's to ~1 GV/m from the driver to 75 µm behind
 it; the witness, just ahead of the field spike at the back of the bubble, sees
 ~15% less field there, which needs a resolution scan to settle.
 
-## LWFA in FBPIC
+## LWFA in FBPIC and WarpX
 
 The `lwfa_single` element's grid is Wake-T's, where the laser is an envelope.
-FBPIC resolves the laser itself, so refine the grid (to λ/20 here) when
-switching; the `.def` already selects a boosted frame (γ = 6, Galilean,
-antenna injection, with ions):
+FBPIC and WarpX resolve the laser itself, so refine the grid (to λ/20 here) when
+switching; the `.def` already selects a boosted frame for each (FBPIC γ = 6,
+Galilean, antenna injection, with ions; WarpX γ = 3, which adds the ions itself):
 
 ```python
 f.loadSettings("Lattices/lwfa_single.def")
-f.change_Lattice_Code("LWFA", "fbpic")
+f.change_Lattice_Code("LWFA", "fbpic")  # or "warpx"
 f.apply_changes({"PLA-LWFA-PLASMA-01": {"n_longitudinal": 3250, "n_radial": 200}})
 f.track()
 ```
+
+WarpX (24 GB GPU, 2.5 h), witness at `PLA-LWFA-SIM-END-01` against the Wake-T
+reference above:
+
+| | ⟨γ⟩ | energy spread | εn,x |
+|---|---|---|---|
+| WarpX, γ = 3 | 517.7 | 0.86% | 1.15 µm |
+| Wake-T reference | 520.5 | 1.02% | 1.021 µm |
+
+At γ = 6 WarpX's wake is the same but the witness is not (εn,x 4.5 µm, and the
+bunch lengthens): keep the boost at 3 for a beam in WarpX.
 
 ## Plasma photocathode
 
@@ -160,4 +171,5 @@ injects. `lwfa_ionization.def` works this way.
 ## Data files
 
 `Data_Files/*.openpmd.hdf5` are written by `Generators/make_beams.py`
-(needs SIMBA and Wake-T).
+(needs SIMBA and Wake-T). Each beam starts at its stage's entrance, so a
+full-PIC code does not carry it through the vacuum before the stage.

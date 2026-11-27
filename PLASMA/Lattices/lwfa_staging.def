@@ -20,7 +20,7 @@ files:
   STG1:
     code: waket
     input:
-      particle_definition: '$master_lattice$Data_Files/lwfa_witness'
+      particle_definition: '$master_lattice$Data_Files/lwfa_staging_witness'
     output:
       start_element: PLA-STG-SIM-START-01
       end_element: PLA-STG-SIM-MARK-01
