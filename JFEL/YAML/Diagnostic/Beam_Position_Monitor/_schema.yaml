@@ -1,0 +1,24 @@
+variables:
+  RDY:
+    description: Whether the BPM sees beam (1) or not (0)
+    dtype: int
+    identifier: '{name}:RDY'
+    protocol: CA
+    read_only: true
+    type: binary
+  X:
+    description: Horizontal beam position
+    dtype: float
+    identifier: '{name}:X'
+    protocol: CA
+    read_only: true
+    type: scalar
+    units: mm
+  Y:
+    description: Vertical beam position
+    dtype: float
+    identifier: '{name}:Y'
+    protocol: CA
+    read_only: true
+    type: scalar
+    units: mm

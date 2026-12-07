@@ -1,3 +1,5 @@
+controls:
+  schema: _schema.yaml
 name: JFEL-S10-DIA-BPM-01
 machine_area: S10
 physical:

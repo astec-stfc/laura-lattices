@@ -1,3 +1,5 @@
+controls:
+  schema: _schema.yaml
 name: JFEL-SP3-DIA-BPM-02
 machine_area: SP3
 physical:

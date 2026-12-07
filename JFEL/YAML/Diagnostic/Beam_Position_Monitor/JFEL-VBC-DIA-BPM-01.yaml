@@ -1,3 +1,5 @@
+controls:
+  schema: _schema.yaml
 name: JFEL-VBC-DIA-BPM-01
 machine_area: VBC
 physical:
