@@ -35,7 +35,7 @@ f = fw.Framework(
 f.loadSettings("Lattices/jfel_combined.def")
 f["generator"].number_of_particles = args.particles
 f.setSeedValue(args.seed)
-f.track(endfile="injector400")
+f.track(endfile="injector")
 
 shutil.copy(os.path.join(f.subdirectory, "JFEL-S02-SIM-APER-01.openpmd.hdf5"), OUTPUT)
 print(f"wrote {OUTPUT}")
