@@ -2217,6 +2217,8 @@ JFEL-RRX-SIM-END-01:
     middle:
       z: 84.3
 JFEL-S01-DIA-BPM-01:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -2862,6 +2864,8 @@ JFEL-S01-VAC-VALV-01:
       - 0.0
   subelement: false
 JFEL-S02-DIA-BPM-01:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -2905,6 +2909,8 @@ JFEL-S02-DIA-BPM-01:
       - 0.0
   subelement: false
 JFEL-S02-DIA-BPM-02:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -4557,6 +4563,8 @@ JFEL-S02-VAC-VALV-01:
       - 0.0
   subelement: false
 JFEL-S03-DIA-BPM-01:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -4997,6 +5005,8 @@ JFEL-S03-SIM-APER-01:
       - 0.0
   subelement: false
 JFEL-S04-DIA-BPM-01:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -5040,6 +5050,8 @@ JFEL-S04-DIA-BPM-01:
       - 0.0
   subelement: false
 JFEL-S04-DIA-BPM-02:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -5083,6 +5095,8 @@ JFEL-S04-DIA-BPM-02:
       - 0.0
   subelement: false
 JFEL-S04-DIA-BPM-03:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -5126,6 +5140,8 @@ JFEL-S04-DIA-BPM-03:
       - 0.0
   subelement: false
 JFEL-S04-DIA-BPM-04:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -5169,6 +5185,8 @@ JFEL-S04-DIA-BPM-04:
       - 0.0
   subelement: false
 JFEL-S04-DIA-BPM-05:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -5212,6 +5230,8 @@ JFEL-S04-DIA-BPM-05:
       - 0.0
   subelement: false
 JFEL-S04-DIA-BPM-06:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -7552,6 +7572,8 @@ JFEL-S05-DIA-BAM-01:
       - 0.0
   subelement: false
 JFEL-S05-DIA-BPM-01:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -7595,6 +7617,8 @@ JFEL-S05-DIA-BPM-01:
       - 0.0
   subelement: false
 JFEL-S05-DIA-BPM-02:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -8282,6 +8306,8 @@ JFEL-S06-DIA-BAM-01:
       - 0.0
   subelement: false
 JFEL-S06-DIA-BPM-01:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -8325,6 +8351,8 @@ JFEL-S06-DIA-BPM-01:
       - 0.0
   subelement: false
 JFEL-S06-DIA-BPM-02:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -9333,6 +9361,8 @@ JFEL-S07-DCP-SCR-01:
       - 0.0
   subelement: false
 JFEL-S07-DIA-BPM-01:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -9376,6 +9406,8 @@ JFEL-S07-DIA-BPM-01:
       - 0.0
   subelement: false
 JFEL-S07-DIA-BPM-02:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -9419,6 +9451,8 @@ JFEL-S07-DIA-BPM-02:
       - 0.0
   subelement: false
 JFEL-S07-DIA-BPM-03:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -9462,6 +9496,8 @@ JFEL-S07-DIA-BPM-03:
       - 0.0
   subelement: false
 JFEL-S07-DIA-BPM-04:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -9505,6 +9541,8 @@ JFEL-S07-DIA-BPM-04:
       - 0.0
   subelement: false
 JFEL-S07-DIA-BPM-05:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -9548,6 +9586,8 @@ JFEL-S07-DIA-BPM-05:
       - 0.0
   subelement: false
 JFEL-S07-DIA-BPM-06:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -9591,6 +9631,8 @@ JFEL-S07-DIA-BPM-06:
       - 0.0
   subelement: false
 JFEL-S07-DIA-BPM-07:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -9634,6 +9676,8 @@ JFEL-S07-DIA-BPM-07:
       - 0.0
   subelement: false
 JFEL-S07-DIA-BPM-08:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -12623,6 +12667,8 @@ JFEL-S07-VAC-VALV-01:
       - 0.0
   subelement: false
 JFEL-S08-DIA-BPM-01:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_type: Beam_Position_Monitor
   machine_area: S08
@@ -12631,6 +12677,8 @@ JFEL-S08-DIA-BPM-01:
     middle:
       z: 45.667988
 JFEL-S08-DIA-BPM-02:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_type: Beam_Position_Monitor
   machine_area: S08
@@ -12838,6 +12886,8 @@ JFEL-S08-VAC-VALV-01:
     middle:
       z: 46.891
 JFEL-S09-DIA-BPM-01:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_type: Beam_Position_Monitor
   machine_area: S09
@@ -12846,6 +12896,8 @@ JFEL-S09-DIA-BPM-01:
     middle:
       z: 52.667988
 JFEL-S09-DIA-BPM-02:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_type: Beam_Position_Monitor
   machine_area: S09
@@ -13053,6 +13105,8 @@ JFEL-S09-VAC-VALV-01:
     middle:
       z: 53.891
 JFEL-S10-DIA-BPM-01:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_type: Beam_Position_Monitor
   machine_area: S10
@@ -13061,6 +13115,8 @@ JFEL-S10-DIA-BPM-01:
     middle:
       z: 59.667988
 JFEL-S10-DIA-BPM-02:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_type: Beam_Position_Monitor
   machine_area: S10
@@ -13268,6 +13324,8 @@ JFEL-S10-VAC-VALV-01:
     middle:
       z: 60.891
 JFEL-S11-DIA-BPM-01:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_type: Beam_Position_Monitor
   machine_area: S11
@@ -13276,6 +13334,8 @@ JFEL-S11-DIA-BPM-01:
     middle:
       z: 66.667988
 JFEL-S11-DIA-BPM-02:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_type: Beam_Position_Monitor
   machine_area: S11
@@ -13483,6 +13543,8 @@ JFEL-S11-VAC-VALV-01:
     middle:
       z: 67.891
 JFEL-S12-DIA-BPM-01:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_type: Beam_Position_Monitor
   machine_area: S12
@@ -13491,6 +13553,8 @@ JFEL-S12-DIA-BPM-01:
     middle:
       z: 73.667988
 JFEL-S12-DIA-BPM-02:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_type: Beam_Position_Monitor
   machine_area: S12
@@ -13858,6 +13922,8 @@ JFEL-S13-VAC-VALV-01:
     middle:
       z: 74.891
 JFEL-SP1-DIA-BPM-01:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -14374,6 +14440,8 @@ JFEL-SP1-MAG-VCOR-01:
       - 0.0
   subelement: false
 JFEL-SP2-DIA-BPM-01:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -14417,6 +14485,8 @@ JFEL-SP2-DIA-BPM-01:
       - 0.0
   subelement: false
 JFEL-SP2-DIA-BPM-02:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -15326,6 +15396,8 @@ JFEL-SP2-SIM-MARK-01:
       - 0.0
   subelement: false
 JFEL-SP3-DIA-BPM-01:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -15369,6 +15441,8 @@ JFEL-SP3-DIA-BPM-01:
       - 0.0
   subelement: false
 JFEL-SP3-DIA-BPM-02:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -16082,6 +16156,8 @@ JFEL-SP3-SIM-MARK-01:
       - 0.0
   subelement: false
 JFEL-VBC-DIA-BPM-01:
+  controls:
+    schema: Diagnostic/Beam_Position_Monitor/_schema.yaml
   hardware_class: Diagnostic
   hardware_model: Stripline
   hardware_type: Beam_Position_Monitor
@@ -16736,6 +16812,30 @@ JFEL-VBC-SIM-MARK-01:
       - 0.0
   subelement: false
 _schemas:
+  Diagnostic/Beam_Position_Monitor/_schema.yaml:
+    RDY:
+      description: Whether the BPM sees beam (1) or not (0)
+      dtype: int
+      identifier: '{name}:RDY'
+      protocol: CA
+      read_only: true
+      type: binary
+    X:
+      description: Horizontal beam position
+      dtype: float
+      identifier: '{name}:X'
+      protocol: CA
+      read_only: true
+      type: scalar
+      units: mm
+    Y:
+      description: Vertical beam position
+      dtype: float
+      identifier: '{name}:Y'
+      protocol: CA
+      read_only: true
+      type: scalar
+      units: mm
   Magnet/Dipole/_schema.yaml:
     READK:
       description: Reads the calculated K value for a magnet based on momentum of

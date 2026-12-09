@@ -1,3 +1,5 @@
+controls:
+  schema: _schema.yaml
 name: JFEL-S11-DIA-BPM-02
 machine_area: S11
 physical:
