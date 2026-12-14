@@ -1,6 +1,6 @@
 # Plasma photocathode: ionization injection by a laser inside a beam-driven
-# wake (PPC_INJ, FBPIC), acceleration of the injected witness (PPC_ACC,
-# Wake-T), then a 0.5 m drift to a screen (Ocelot).
+# wake (PPC_INJ, FBPIC or WarpX), acceleration of the injected witness
+# (PPC_ACC, Wake-T), then a 0.5 m drift to a screen (Ocelot).
 #
 # PPC_INJ needs a PIC code: Wake-T models neither the ionization nor the
 # injection laser. At the element's resolution it wants a large GPU; see
@@ -10,7 +10,9 @@ global:
     boost: False            # beam-driven, injector laser: lab frame
     number_of_modes: 2      # m = 1 for the linearly polarized laser
     diag_period: 2000
-    injected_uz_min: 2.0    # write out only trapped injected electrons
+    injected_uz_min: 5.0    # write out only trapped injected electrons: at 2 they slipped out of Wake-T's box
+  WARPXsettings:
+    injected_uz_min: 5.0
 files:
   PPC_INJ:
     code: fbpic

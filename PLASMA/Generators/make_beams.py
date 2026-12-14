@@ -10,11 +10,11 @@ pwfa_driver_witness
     seed, so pwfa_single.def should reproduce that test (driver gamma
     2000 -> 1702.1, witness 200 -> 636.8).
 ppc_driver
-    The drive bunch for plasma_photocathode.def: 600 pC, 20 fs, 1 GeV, matched
-    to 1e23 m^-3. 12.8 kA (2I/I_A = 1.5) blows out a bubble deep enough to trap
-    the electrons the laser frees (200 pC at 33 fs, 2.6 kA, trapped none in FBPIC
-    or WarpX); the 120 um emittance widens it (sigma_r 7.6 um) so that its
-    peak field, 45 GV/m, stays below half the ~105 GV/m that ionizes helium.
+    The drive bunch for plasma_photocathode.def: 800 pC, 30 fs, 1 GeV, 60 um
+    emittance, matched to its 2.5e22 m^-3 plasma. 11.3 kA (2I/I_A = 1.33) blows
+    out a bubble deep enough to trap the electrons the laser frees (200 pC at
+    33 fs trapped none), and its peak field, 40 GV/m, stays below half the
+    ~105 GV/m that ionizes helium while k_p sigma_r ~ 0.24 drives a strong wake.
 pwfa_ramps_driver_witness
     As pwfa_driver_witness, but each bunch matched to the density at the
     entrance of pwfa_ramps.def's up-ramp (1e23/25 m^-3) instead of the plateau.
@@ -61,9 +61,9 @@ witness = get_matched_bunch(en_x=1e-6, en_y=1e-6, ene=200, ene_sp=0.1, s_t=3,
 write("pwfa_driver_witness", [driver, witness], -550e-12)
 
 np.random.seed(2)
-ppc = get_matched_bunch(en_x=120e-6, en_y=120e-6, ene=2000, ene_sp=1, s_t=20,
-                        xi_c=0, q_tot=600, n_part=2e4, n_p=N_P)
-write("ppc_driver", [ppc], -600e-12, zpos=1.0)  # PLA-PPC-SIM-START-01
+ppc = get_matched_bunch(en_x=60e-6, en_y=60e-6, ene=2000, ene_sp=1, s_t=30,
+                        xi_c=0, q_tot=800, n_part=2e4, n_p=N_P / 4)  # the photocathode's plasma
+write("ppc_driver", [ppc], -800e-12, zpos=1.0)  # PLA-PPC-SIM-START-01
 
 np.random.seed(1)
 lwfa = get_gaussian_bunch_from_size(1e-6, 1e-6, 3e-6, 3e-6, 100 / 0.511, 1.0, 3.0,

@@ -9,7 +9,7 @@ definition.
 | Lattice | Stage | Based on |
 |---|---|---|
 | `Lattices/pwfa_single.def` | Beam-driven: 500 pC / 1 GeV driver, 50 pC / 100 MeV witness, 1 cm at 1e23 m⁻³, then 0.5 m drift to a screen (Ocelot) | Wake-T `tests/test_multibunch.py` |
-| `Lattices/plasma_photocathode.def` | Plasma photocathode: 600 pC / 20 fs / 1 GeV driver in H plasma doped with He; a collinear a0 = 0.025 laser ionizes He inside the wake (1 mm, FBPIC), the witness is accelerated over 2 cm (Wake-T), then a 0.5 m drift to a screen (Ocelot) | Collinear Trojan-horse injection |
+| `Lattices/plasma_photocathode.def` | Plasma photocathode: 800 pC / 30 fs / 1 GeV driver in a 2.5e22 m⁻³ H plasma doped with He; a collinear a0 = 0.025 laser ionizes He inside the wake (1 mm, FBPIC or WarpX), the witness is accelerated over 2 cm (Wake-T), then a 0.5 m drift to a screen (Ocelot) | Collinear Trojan-horse injection |
 | `Lattices/pwfa_ramps.def` | `pwfa_single`'s stage between 2 mm inverse-square matching ramps (n0/25 at the ends), beams matched at the ramp entrance; then 0.5 m drift to a screen (Ocelot) | Adiabatic matching (β ∝ n^-1/2) |
 | `Lattices/lwfa_single.def` | Laser-driven, external injection: a0 = 3, w0 = 40 µm, 30 fs laser guided in a matched parabolic channel, 1 mm ramps + 1 cm plateau at 1e23 m⁻³, 30 pC / 100 MeV witness; then 0.5 m drift to a screen (Ocelot) | Wake-T tutorial 01, part 3 |
 | `Lattices/lwfa_staging.def` | Two laser-driven stages (a0 = 3, w0 = 40 µm, 2 cm each at 1e23 m⁻³, each with its own laser) coupled by 0.1 m drift + 2 cm, 950 T/m active plasma lens + 0.1 m drift that images stage 1 into stage 2; then 0.5 m drift to a screen (Ocelot) | Wake-T tutorial 02, extended to a second stage |
@@ -27,7 +27,7 @@ python PLASMA/Scripts/run_example.py pwfa_single --code PWFA=fbpic
 python PLASMA/Scripts/run_example.py lwfa_single --code LWFA=fbpic \
     --set PLA-LWFA-PLASMA-01.n_longitudinal=3250 --set PLA-LWFA-PLASMA-01.n_radial=200
 python PLASMA/Scripts/run_example.py plasma_photocathode \
-    --set PLA-PPC-PLASMA-01.n_longitudinal=1500 --set PLA-PPC-PLASMA-01.n_radial=100
+    --set PLA-PPC-PLASMA-01.n_longitudinal=3200 --set PLA-PPC-PLASMA-01.n_radial=100
 python PLASMA/Scripts/run_example.py pwfa_single --dir pwfa_single --summary-only
 ```
 
@@ -110,12 +110,12 @@ f.apply_changes({"PLA-LWFA-PLASMA-01": {"n_longitudinal": 3250, "n_radial": 200}
 f.track()
 ```
 
-WarpX (24 GB GPU, 2.5 h), witness at `PLA-LWFA-SIM-END-01` against the Wake-T
-reference above:
+Witness at `PLA-LWFA-SIM-END-01` (24 GB GPU) against the Wake-T reference above:
 
 | | ⟨γ⟩ | energy spread | εn,x |
 |---|---|---|---|
-| WarpX, γ = 3 | 517.7 | 0.86% | 1.15 µm |
+| FBPIC, γ = 6 (30 min) | 517.4 | 0.67% | 1.06 µm |
+| WarpX, γ = 3 (2.5 h) | 517.7 | 0.86% | 1.15 µm |
 | Wake-T reference | 520.5 | 1.02% | 1.021 µm |
 
 At γ = 6 WarpX's wake is the same but the witness is not (εn,x 4.5 µm, and the
@@ -123,24 +123,30 @@ bunch lengthens): keep the boost at 3 for a beam in WarpX.
 
 ## Plasma photocathode
 
-`PPC_INJ` needs FBPIC: Wake-T models neither ionization nor an injection laser,
-and leaves both out (with a warning) if the section is switched to it.
+`PPC_INJ` needs a PIC code (FBPIC or WarpX): Wake-T models neither ionization
+nor an injection laser, and leaves both out (with a warning) if the section is
+switched to it.
 
-At the element's resolution (dz = λ/16, dr = 0.2 µm, ~2.4M grid cells with two
-modes, ~25k steps) the injection stage wants a large GPU. For a quick check
-on a small one, coarsen the grid before tracking -- the laser is then
-under-resolved, so treat the injected charge and emittance as indicative only:
+The plasma is 2.5e22 m⁻³ so that the driver can be narrow enough to drive a
+strong wake while its field, and the wake's, stay below what ionizes helium: at
+1e23 m⁻³ a driver wide enough to spare the helium (εn 120 µm) drove too weak a
+wake to accelerate the witness in `PPC_ACC`.
+
+At the element's resolution (dz = λ/16, dr = 0.4 µm, ~1.6M grid cells with two
+modes) the injection stage wants a large GPU. For a quick check on a small
+one, coarsen the grid before tracking -- the laser is then under-resolved, so
+treat the injected charge and emittance as indicative only:
 
 ```python
 f.loadSettings("Lattices/plasma_photocathode.def")
-f.apply_changes({"PLA-PPC-PLASMA-01": {"n_longitudinal": 1500, "n_radial": 100}})
+f.apply_changes({"PLA-PPC-PLASMA-01": {"n_longitudinal": 3200, "n_radial": 100}})
 f.track()
 ```
 
-Electrons freed from the helium are kept in their own FBPIC species and
-written out with the drive bunch if their γβ exceeds `injected_uz_min`
-(default 2), i.e. if they were trapped. FBPIC warns if the drive bunch's own
-field could ionize the helium.
+Electrons freed from the helium are kept in their own species and written out
+with the drive bunch if their γβ exceeds `injected_uz_min` (5 here), i.e. if
+they were trapped: at 2, slower ones slipped out of the back of Wake-T's box in
+`PPC_ACC`. FBPIC warns if the drive bunch's own field could ionize the helium.
 
 ## Stages without an incoming beam
 
