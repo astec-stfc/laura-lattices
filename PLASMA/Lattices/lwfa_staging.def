@@ -4,10 +4,10 @@
 # that has its own laser.
 #
 # All Wake-T by default. Each stage is its own section, so either can be
-# switched to FBPIC (one plasma per FBPIC section), e.g.
-#     framework.change_Lattice_Code("STG2", "fbpic")
-# with the grid refined as for lwfa_single (README.md). The lens section has
-# no FBPIC equivalent.
+# switched to another code (one plasma stage per line), e.g.
+#     framework.change_Lattice_Code("STG2", "hipace")  # or "fbpic", "warpx"
+# FBPIC and WarpX need the grid refined as for lwfa_single (README.md). The
+# lens section stays in Wake-T: its element has no grid for a PIC code.
 global:
   FBPICsettings:
     boost: True

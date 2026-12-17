@@ -1,4 +1,4 @@
-# Laser-driven ionization injection (FBPIC only), then a 0.5 m drift to a
+# Laser-driven ionization injection (FBPIC or WarpX), then a 0.5 m drift to a
 # screen (Ocelot). FBPIC's ionization_script.py, run for 0.5 mm; small enough
 # for a laptop GPU (800 x 50 cells, ~10k steps).
 #

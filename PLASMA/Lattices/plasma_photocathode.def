@@ -1,9 +1,9 @@
 # Plasma photocathode: ionization injection by a laser inside a beam-driven
 # wake (PPC_INJ, FBPIC or WarpX), acceleration of the injected witness
-# (PPC_ACC, Wake-T), then a 0.5 m drift to a screen (Ocelot).
+# (PPC_ACC, Wake-T, or HiPACE++), then a 0.5 m drift to a screen (Ocelot).
 #
-# PPC_INJ needs a PIC code: Wake-T models neither the ionization nor the
-# injection laser. At the element's resolution it wants a large GPU; see
+# PPC_INJ needs a full PIC code: Wake-T models neither the ionization nor the
+# injection laser, and HiPACE++, quasi-static, cannot trap what is freed. At the element's resolution it wants a large GPU; see
 # README.md for a coarse setting that runs on a small one.
 global:
   FBPICsettings:

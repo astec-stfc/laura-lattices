@@ -1,8 +1,8 @@
 # Beam-driven (PWFA) plasma stage with adiabatic matching ramps, then a 0.5 m drift to a screen.
 #
-# The stage runs in Wake-T by default; to run it in FBPIC instead:
-#     framework.change_Lattice_Code("PWFAR", "fbpic")
-# Both read the same element (YAML/Plasma/PLA-PWFAR-PLASMA-01.yaml) and the
+# The stage runs in Wake-T by default; to run it in another code instead:
+#     framework.change_Lattice_Code("PWFAR", "hipace")  # or "fbpic", "warpx"
+# All read the same element (YAML/Plasma/PLA-PWFAR-PLASMA-01.yaml) and the
 # same drive + witness beam (Generators/make_beams.py).
 global:
   FBPICsettings:
